@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ORO COFFEE — نظام إدارة الطلبات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #15171c;
+      --surface-2: #1d2028;
+      --border: #2a2e39;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #d97706;
+      --accent-hover: #f59e0b;
+      --accent-soft: rgba(217, 119, 6, 0.14);
+      --success: #10b981;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(12, 13, 16, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #0b0c0e;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .code-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+    }
+
+    .code-box label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .code-box input {
+      width: 110px;
+      background: transparent;
+      border: none;
+      color: var(--accent-hover);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.online {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .mode-switch {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #0b0c0e;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .cashier-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .cashier-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0c0e;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .product-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: right;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92px;
+      position: relative;
+    }
+
+    .product-tile:active {
+      transform: scale(0.98);
+    }
+
+    .product-tile:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .product-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .product-price {
+      color: var(--accent-hover);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .product-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      font-size: 0.72rem;
+      padding: 3px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .mini-btn:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .note-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .note-input:focus {
+      border-color: var(--accent);
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .orders-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .order-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .order-card.ready {
+      border-right-color: var(--success);
+      opacity: 0.82;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-num {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent-hover);
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .tag.pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+
+    .tag.ready {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .order-items {
+      margin: 0;
+      padding-right: 18px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .order-note {
+      font-size: 0.8rem;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.08);
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .order-footer {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 380px;
+      padding: 18px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      text-align: center;
+      padding: 24px 10px;
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">ORO COFFEE</span>
+      <span class="brand-title">نظام إدارة الطلبات</span>
+    </div>
+
+    <div class="controls-bar">
+      <div class="code-box">
+        <label for="stallCodeInput">كود البسطة:</label>
+        <input id="stallCodeInput" type="text" value="oro-1" maxlength="30" />
+      </div>
+
+      <div class="status-pill">
+        <span id="connDot" class="dot"></span>
+        <span id="connText">جاري الاتصال...</span>
+      </div>
+
+      <button id="soundToggleBtn" class="btn" type="button">🔔 الصوت: مفعل</button>
+
+      <div class="mode-switch">
+        <button id="cashierModeBtn" class="mode-btn active" type="button">الكاشير</button>
+        <button id="baristaModeBtn" class="mode-btn" type="button">الباريستا</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- واجهة الكاشير -->
+    <section id="cashierView">
+      <div class="cashier-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">المنيو والمنتجات</h2>
+            <button id="openAddProductBtn" class="btn btn-primary" type="button">+ إضافة منتج</button>
+          </div>
+          <div id="productsGrid" class="products-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">الطلب الحالي</h2>
+            <span id="nextOrderPreview" class="tag pending">الرقم القادم: #1</span>
+          </div>
+
+          <div id="cartList" class="cart-list">
+            <div class="empty-msg">اختر منتجات من المنيو لبدء الطلب</div>
+          </div>
+
+          <input id="orderNoteInput" class="note-input" type="text" placeholder="ملاحظات للباريستا (مثال: بدون سكر، حليب شوفان...)" />
+
+          <div class="total-row">
+            <span>الإجمالي</span>
+            <span id="cartTotal">0.00 ر.س</span>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button id="clearCartBtn" class="btn" style="flex:1;" type="button">إفراغ</button>
+            <button id="sendOrderBtn" class="btn btn-primary" style="flex:2;" type="button">إرسال الطلب للباريستا</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">
+          <h2 class="card-title">طلبات اليوم المباشرة</h2>
+          <button id="resetOrdersBtn" class="btn btn-danger" type="button">تصفير عداد وطلبات اليوم</button>
+        </div>
+        <div id="cashierOrdersBoard" class="orders-board"></div>
+      </div>
+    </section>
+
+    <!-- واجهة الباريستا -->
+    <section id="baristaView" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">شاشة الباريستا — الطلبات الواردة</h2>
+          <span id="activeOrdersCount" class="tag pending">0 قيد التحضير</span>
+        </div>
+        <div id="baristaOrdersBoard" class="orders-board"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة إضافة / تعديل منتج -->
+  <div id="productModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="productModalTitle" style="margin-top:0;">إضافة منتج</h3>
+      <div class="field">
+        <label for="prodNameInput">اسم المنتج</label>
+        <input id="prodNameInput" type="text" placeholder="مثال: سبانش لاتيه" />
+      </div>
+      <div class="field">
+        <label for="prodPriceInput">السعر (ر.س)</label>
+        <input id="prodPriceInput" type="number" step="0.5" min="0" placeholder="18" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button id="closeModalBtn" class="btn" type="button">إلغاء</button>
+        <button id="saveProductBtn" class="btn btn-primary" type="button">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      runTransaction,
+      getDocs,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB9SzHh0HuTwoE8zXTbIpFq8jM9TK94PuM",
+      authDomain: "oro-coffee.firebaseapp.com",
+      projectId: "oro-coffee",
+      storageBucket: "oro-coffee.firebasestorage.app",
+      messagingSenderId: "253923903679",
+      appId: "1:253923903679:web:c3b6fe81b76a0f4cec9e0a",
+      measurementId: "G-8BF49NE6NQ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const DEFAULT_PRODUCTS = [
+      { id: "p1", name: "إسبريسو", price: 11 },
+      { id: "p2", name: "أمريكانو", price: 13 },
+      { id: "p3", name: "لاتيه حار", price: 16 },
+      { id: "p4", name: "آيس لاتيه", price: 18 },
+      { id: "p5", name: "سبانش لاتيه", price: 20 },
+      { id: "p6", name: "كورتادو", price: 14 },
+      { id: "p7", name: "ماتشا لاتيه", price: 21 },
+      { id: "p8", name: "كوكيز شوكولاتة", price: 12 }
+    ];
+
+    let stallCode = (localStorage.getItem("oro_stall_code") || "oro-1").trim() || "oro-1";
+    let soundEnabled = localStorage.getItem("oro_sound") !== "false";
+    let cart = [];
+    let products = [];
+    let orders = [];
+    let editingProductId = null;
+    let knownOrderIds = new Set();
+    let isFirstOrdersLoad = true;
+    let unsubProducts = null;
+    let unsubOrders = null;
+    let unsubMeta = null;
+
+    const stallCodeInput = document.getElementById("stallCodeInput");
+    const connDot = document.getElementById("connDot");
+    const connText = document.getElementById("connText");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const cashierModeBtn = document.getElementById("cashierModeBtn");
+    const baristaModeBtn = document.getElementById("baristaModeBtn");
+    const cashierView = document.getElementById("cashierView");
+    const baristaView = document.getElementById("baristaView");
+    const productsGrid = document.getElementById("productsGrid");
+    const cartList = document.getElementById("cartList");
+    const cartTotal = document.getElementById("cartTotal");
+    const orderNoteInput = document.getElementById("orderNoteInput");
+    const nextOrderPreview = document.getElementById("nextOrderPreview");
+    const cashierOrdersBoard = document.getElementById("cashierOrdersBoard");
+    const baristaOrdersBoard = document.getElementById("baristaOrdersBoard");
+    const activeOrdersCount = document.getElementById("activeOrdersCount");
+    const productModal = document.getElementById("productModal");
+    const productModalTitle = document.getElementById("productModalTitle");
+    const prodNameInput = document.getElementById("prodNameInput");
+    const prodPriceInput = document.getElementById("prodPriceInput");
+
+    stallCodeInput.value = stallCode;
+    updateSoundBtn();
+
+    function updateSoundBtn() {
+      soundToggleBtn.textContent = soundEnabled ? "🔔 الصوت: مفعل" : "🔕 الصوت: مكتوم";
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (_) {}
+    }
+
+    function setConnectionStatus(online, label) {
+      connDot.classList.toggle("online", online);
+      connText.textContent = label;
+    }
+
+    function stallDocRef() {
+      return doc(db, "stalls", stallCode);
+    }
+
+    function productsColRef() {
+      return collection(db, "stalls", stallCode, "products");
+    }
+
+    function ordersColRef() {
+      return collection(db, "stalls", stallCode, "orders");
+    }
+
+    async function seedDefaultProductsIfEmpty() {
+      const snap = await getDocs(productsColRef());
+      if (snap.empty) {
+        const batch = writeBatch(db);
+        DEFAULT_PRODUCTS.forEach((p, idx) => {
+          batch.set(doc(productsColRef(), p.id), { ...p, sortOrder: idx });
+        });
+        await batch.commit();
+      }
+    }
+
+    function bindStallListeners() {
+      if (unsubProducts) unsubProducts();
+      if (unsubOrders) unsubOrders();
+      if (unsubMeta) unsubMeta();
+
+      isFirstOrdersLoad = true;
+      knownOrderIds = new Set();
+      setConnectionStatus(false, "جاري الربط...");
+
+      seedDefaultProductsIfEmpty().catch(() => {});
+
+      unsubMeta = onSnapshot(stallDocRef(), (snap) => {
+        const counter = snap.exists() ? (snap.data().lastOrderNumber || 0) : 0;
+        nextOrderPreview.textContent = `الرقم القادم: #${counter + 1}`;
+        setConnectionStatus(true, `متصل (${stallCode})`);
+      }, () => {
+        setConnectionStatus(false, "خطأ اتصال");
+      });
+
+      unsubProducts = onSnapshot(query(productsColRef(), orderBy("sortOrder", "asc")), (snap) => {
+        products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderProducts();
+      });
+
+      unsubOrders = onSnapshot(query(ordersColRef(), orderBy("createdAt", "desc")), (snap) => {
+        const incoming = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!isFirstOrdersLoad) {
+          const hasNewPending = incoming.some(o => o.status === "pending" && !knownOrderIds.has(o.id));
+          if (hasNewPending) playChime();
+        }
+        knownOrderIds = new Set(incoming.map(o => o.id));
+        isFirstOrdersLoad = false;
+        orders = incoming;
+        renderOrders();
+      });
+    }
+
+    function renderProducts() {
+      if (!products.length) {
+        productsGrid.innerHTML = `<div class="empty-msg">لا توجد منتجات. أضف منتجاً جديداً.</div>`;
+        return;
+      }
+      productsGrid.innerHTML = products.map(p => `
+        <div class="product-tile" onclick="window.addToCart('${p.id}')">
+          <div>
+            <div class="product-name">${escapeHtml(p.name)}</div>
+            <div class="product-price">${Number(p.price).toFixed(2)} ر.س</div>
+          </div>
+          <div class="product-actions" onclick="event.stopPropagation()">
+            <button class="mini-btn" type="button" onclick="window.editProduct('${p.id}')">تعديل</button>
+            <button class="mini-btn" type="button" onclick="window.deleteProduct('${p.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.addToCart = function(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cart.find(i => i.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
+      }
+      renderCart();
+    };
+
+    window.changeQty = function(productId, delta) {
+      const item = cart.find(i => i.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== productId);
+      }
+      renderCart();
+    };
+
+    function renderCart() {
+      if (!cart.length) {
+        cartList.innerHTML = `<div class="empty-msg">اختر منتجات من المنيو لبدء الطلب</div>`;
+        cartTotal.textContent = "0.00 ر.س";
+        return;
+      }
+      cartList.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:700; font-size:0.92rem;">${escapeHtml(item.name)}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${(item.price * item.qty).toFixed(2)} ر.س</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" type="button" onclick="window.changeQty('${item.id}', -1)">-</button>
+            <span style="min-width:20px; text-align:center; font-weight:700;">${item.qty}</span>
+            <button class="qty-btn" type="button" onclick="window.changeQty('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      cartTotal.textContent = `${total.toFixed(2)} ر.س`;
+    }
+
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      cart = [];
+      orderNoteInput.value = "";
+      renderCart();
+    });
+
+    document.getElementById("sendOrderBtn").addEventListener("click", async () => {
+      if (!cart.length) return;
+      const btn = document.getElementById("sendOrderBtn");
+      btn.disabled = true;
+
+      try {
+        const itemsCopy = cart.map(i => ({ name: i.name, price: i.price, qty: i.qty }));
+        const total = itemsCopy.reduce((s, i) => s + i.price * i.qty, 0);
+        const note = orderNoteInput.value.trim();
+
+        const orderNumber = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(stallDocRef());
+          const nextNum = (snap.exists() ? (snap.data().lastOrderNumber || 0) : 0) + 1;
+          tx.set(stallDocRef(), { lastOrderNumber: nextNum }, { merge: true });
+          const newOrderRef = doc(ordersColRef());
+          tx.set(newOrderRef, {
+            orderNumber: nextNum,
+            items: itemsCopy,
+            total,
+            note,
+            status: "pending",
+            createdAt: Date.now()
+          });
+          return nextNum;
+        });
+
+        cart = [];
+        orderNoteInput.value = "";
+        renderCart();
+        alert(`تم إرسال الطلب رقم #${orderNumber} للباريستا`);
+      } catch (err) {
+        alert("تعذر إرسال الطلب، تحقق من الاتصال.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.updateOrderStatus = async function(orderId, status) {
+      await updateDoc(doc(ordersColRef(), orderId), { status });
+    };
+
+    window.deleteSingleOrder = async function(orderId) {
+      await deleteDoc(doc(ordersColRef(), orderId));
+    };
+
+    document.getElementById("resetOrdersBtn").addEventListener("click", async () => {
+      if (!confirm("هل أنت متأكد من تصفير عداد الطلبات وحذف طلبات اليوم؟")) return;
+      const snap = await getDocs(ordersColRef());
+      const batch = writeBatch(db);
+      snap.docs.forEach(d => batch.delete(d.ref));
+      batch.set(stallDocRef(), { lastOrderNumber: 0 }, { merge: true });
+      await batch.commit();
+    });
+
+    function renderOrders() {
+      const pendingCount = orders.filter(o => o.status === "pending").length;
+      activeOrdersCount.textContent = `${pendingCount} قيد التحضير`;
+
+      if (!orders.length) {
+        const emptyHtml = `<div class="empty-msg">لا توجد طلبات حالياً</div>`;
+        cashierOrdersBoard.innerHTML = emptyHtml;
+        baristaOrdersBoard.innerHTML = emptyHtml;
+        return;
+      }
+
+      cashierOrdersBoard.innerHTML = orders.map(o => `
+        <div class="order-card ${o.status === "ready" ? "ready" : ""}">
+          <div class="order-top">
+            <span class="order-num">#${o.orderNumber}</span>
+            <span class="tag ${o.status}">${o.status === "ready" ? "جاهز" : "قيد التحضير"}</span>
+          </div>
+          <ul class="order-items">
+            ${(o.items || []).map(i => `<li>${escapeHtml(i.name)} × ${i.qty}</li>`).join("")}
+          </ul>
+          ${o.note ? `<div class="order-note">ملاحظة: ${escapeHtml(o.note)}</div>` : ""}
+          <div style="font-weight:700; font-size:0.9rem;">الإجمالي: ${Number(o.total || 0).toFixed(2)} ر.س</div>
+          <div class="order-footer">
+            <button class="btn btn-danger" style="flex:1;" type="button" onclick="window.deleteSingleOrder('${o.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+
+      baristaOrdersBoard.innerHTML = orders.map(o => `
+        <div class="order-card ${o.status === "ready" ? "ready" : ""}">
+          <div class="order-top">
+            <span class="order-num">#${o.orderNumber}</span>
+            <span class="tag ${o.status}">${o.status === "ready" ? "جاهز" : "قيد التحضير"}</span>
+          </div>
+          <ul class="order-items">
+            ${(o.items || []).map(i => `<li>${escapeHtml(i.name)} × ${i.qty}</li>`).join("")}
+          </ul>
+          ${o.note ? `<div class="order-note">ملاحظة: ${escapeHtml(o.note)}</div>` : ""}
+          <div class="order-footer">
+            ${o.status !== "ready"
+              ? `<button class="btn btn-success" style="flex:1;" type="button" onclick="window.updateOrderStatus('${o.id}', 'ready')">تم التجهيز</button>`
+              : `<button class="btn" style="flex:1;" type="button" onclick="window.updateOrderStatus('${o.id}', 'pending')">إعادة للتحضير</button>`
+            }
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("openAddProductBtn").addEventListener("click", () => {
+      editingProductId = null;
+      productModalTitle.textContent = "إضافة منتج";
+      prodNameInput.value = "";
+      prodPriceInput.value = "";
+      productModal.classList.add("open");
+    });
+
+    window.editProduct = function(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      editingProductId = id;
+      productModalTitle.textContent = "تعديل منتج";
+      prodNameInput.value = p.name;
+      prodPriceInput.value = p.price;
+      productModal.classList.add("open");
+    };
+
+    window.deleteProduct = async function(id) {
+      if (!confirm("حذف هذا المنتج؟")) return;
+      await deleteDoc(doc(productsColRef(), id));
+    };
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      productModal.classList.remove("open");
+    });
+
+    document.getElementById("saveProductBtn").addEventListener("click", async () => {
+      const name = prodNameInput.value.trim();
+      const price = parseFloat(prodPriceInput.value);
+      if (!name || isNaN(price) || price < 0) return;
+
+      if (editingProductId) {
+        await updateDoc(doc(productsColRef(), editingProductId), { name, price });
+      } else {
+        const newRef = doc(productsColRef());
+        await setDoc(newRef, { name, price, sortOrder: products.length });
+      }
+      productModal.classList.remove("open");
+    });
+
+    cashierModeBtn.addEventListener("click", () => {
+      cashierModeBtn.classList.add("active");
+      baristaModeBtn.classList.remove("active");
+      cashierView.classList.remove("hidden");
+      baristaView.classList.add("hidden");
+    });
+
+    baristaModeBtn.addEventListener("click", () => {
+      baristaModeBtn.classList.add("active");
+      cashierModeBtn.classList.remove("active");
+      baristaView.classList.remove("hidden");
+      cashierView.classList.add("hidden");
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("oro_sound", String(soundEnabled));
+      updateSoundBtn();
+    });
+
+    stallCodeInput.addEventListener("change", () => {
+      const nextCode = stallCodeInput.value.trim();
+      if (!nextCode) {
+        stallCodeInput.value = stallCode;
+        return;
+      }
+      stallCode = nextCode;
+      localStorage.setItem("oro_stall_code", stallCode);
+      bindStallListeners();
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    bindStallListeners();
+  </script>
+</body>
+</html>
