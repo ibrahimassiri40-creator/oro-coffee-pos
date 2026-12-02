@@ -532,7 +532,20 @@
         // 1. CLOUD CONFIGURATION & STATE
         // ==========================================
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'coffee-stand-cloud-pos';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyB9SzHh0HuTwoE8zXTbIpFq8jM9TK94PuM",
+            authDomain: "oro-coffee.firebaseapp.com",
+            projectId: "oro-coffee",
+            storageBucket: "oro-coffee.firebasestorage.app",
+            messagingSenderId: "253923903679",
+            appId: "1:253923903679:web:c3b6fe81b76a0f4cec9e0a",
+            measurementId: "G-8BF49NE6NQ"
+        };
+
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : DEFAULT_FIREBASE_CONFIG;
 
         let app, auth, db;
         let currentUser = null;
@@ -581,7 +594,6 @@
                 const ctx = new AudioCtx();
                 const now = ctx.currentTime;
 
-                // Crisp two-tone cafe bell chime
                 [587.33, 880.00].forEach((freq, idx) => {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
@@ -625,7 +637,7 @@
         // ==========================================
         async function initializeCloud() {
             if (!firebaseConfig) {
-                setConnectionUI(false, 'غير متصل بالسحابة');
+                setConnectionUI(false, 'أضف إعدادات Firebase');
                 return;
             }
 
@@ -634,7 +646,6 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // RULE 3: Authenticate FIRST before any Firestore operations
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
@@ -682,12 +693,10 @@
             initialOrdersLoaded = false;
             knownOrderIds.clear();
 
-            // RULE 1: Strict public collection paths under /artifacts/{appId}/public/data/
             const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', `pos_${code}_meta`, 'sequence');
             const productsColRef = collection(db, 'artifacts', appId, 'public', 'data', `pos_${code}_products`);
             const ordersColRef = collection(db, 'artifacts', appId, 'public', 'data', `pos_${code}_orders`);
 
-            // 1. Order Sequence Counter Listener
             unsubMeta = onSnapshot(metaDocRef, async (snap) => {
                 if (snap.exists()) {
                     nextOrderNumber = snap.data().nextOrderNumber || 1;
@@ -698,7 +707,6 @@
                 updateOrderNumberUI();
             }, (err) => console.error('Meta snapshot error:', err));
 
-            // 2. Products Menu Listener (Auto-seeds default menu if empty)
             let seedingStarted = false;
             unsubProducts = onSnapshot(productsColRef, async (snap) => {
                 if (snap.empty && !seedingStarted) {
@@ -714,27 +722,22 @@
                 }
 
                 products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                // RULE 2: Sort in JS memory instead of Firestore orderBy
                 products.sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
                 renderCashierGrid();
                 renderManageProducts();
             }, (err) => console.error('Products snapshot error:', err));
 
-            // 3. Orders Listener (Active & Completed)
             unsubOrders = onSnapshot(ordersColRef, (snap) => {
                 const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-                // Active orders sorted oldest -> newest
                 const active = all
                     .filter(o => o.status === 'pending')
                     .sort((a, b) => (a.orderNumber || 0) - (b.orderNumber || 0));
 
-                // Completed orders sorted newest -> oldest
                 const completed = all
                     .filter(o => o.status === 'completed')
                     .sort((a, b) => (b.completedAt || b.createdAt || 0) - (a.completedAt || a.createdAt || 0));
 
-                // Trigger Bell Sound when a new pending order arrives
                 if (initialOrdersLoaded) {
                     let arrivedNew = false;
                     active.forEach(ord => {
@@ -928,7 +931,6 @@
             sendBtn.disabled = false;
         }
 
-        // Item Note Modal
         window.openNoteModal = function(idx) {
             activeNoteItemIndex = idx;
             const item = cart[idx];
@@ -963,7 +965,6 @@
             closeNoteModal();
         };
 
-        // Submit Order to Cloud Firestore
         window.submitOrderToCloud = async function() {
             if (!currentUser || !db || cart.length === 0) return;
 
@@ -975,7 +976,6 @@
                 const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', `pos_${stallCode}_meta`, 'sequence');
                 const ordersColRef = collection(db, 'artifacts', appId, 'public', 'data', `pos_${stallCode}_orders`);
 
-                // Atomic transaction so concurrent iPads never get the same order number
                 const assignedNumber = await runTransaction(db, async (tx) => {
                     const snap = await tx.get(metaDocRef);
                     let num = 1;
